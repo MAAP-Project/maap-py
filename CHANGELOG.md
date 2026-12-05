@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 (post 4.2.0 release)
 ### Added
 - Support for new OGC endpoints
+- `submit_job` accepts `output_bucket` and `output_prefix` to publish job outputs to an organization bucket
 ### Changed
 ### Deprecated
 ### Removed
