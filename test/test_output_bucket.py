@@ -57,3 +57,13 @@ def test_forbidden_bucket_raises_readable_error(maap):
 def test_forbidden_without_bucket_still_returns_response(maap):
     result, response, _ = _submit(maap, 403)
     assert result is response
+
+
+@pytest.mark.parametrize("body", [ValueError("not json"), ["unexpected"], {}])
+def test_error_detail_falls_back_to_response_text(body):
+    response = MagicMock(text="raw error")
+    if isinstance(body, ValueError):
+        response.json.side_effect = body
+    else:
+        response.json.return_value = body
+    assert MAAP._error_detail(response) == "raw error"
