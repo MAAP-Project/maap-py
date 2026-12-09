@@ -42,6 +42,13 @@ def test_bucket_without_prefix(maap):
     assert "output_prefix" not in body
 
 
+def test_dedup_and_tag_are_sent_alongside_the_output_target(maap):
+    _, _, post = _submit(maap, dedup="true", tag="my-run", output_bucket="org-bucket")
+    assert post.call_args.kwargs["json"] == {
+        "inputs": {"a": 1}, "queue": "queue", "dedup": "true", "tag": "my-run",
+        "output_bucket": "org-bucket"}
+
+
 def test_prefix_without_bucket_is_rejected_before_any_request(maap):
     with patch("maap.maap.requests.post") as post:
         with pytest.raises(ValueError, match="requires output_bucket"):
