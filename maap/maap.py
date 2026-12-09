@@ -1144,7 +1144,8 @@ class MAAP(object):
 
 
 
-    def submit_job(self, process_id, inputs, queue, dedup=None, tag=None):
+    def submit_job(self, process_id, inputs, queue, dedup=None, tag=None,
+                   output_bucket=None, output_prefix=None):
         """
         Execute an OGC process job
         :param process_id: The process ID to execute
@@ -1152,8 +1153,18 @@ class MAAP(object):
         :param queue: Queue to run the job on
         :param dedup: Optional deduplication flag
         :param tag: Optional user-defined tag for the job
+        :param output_bucket: Optional S3 bucket to publish the job outputs to. You
+            must belong to an organization with write access to it. When omitted,
+            outputs go to your workspace bucket.
+        :param output_prefix: Optional key prefix inside ``output_bucket``. Defaults
+            to your username. Only allowed together with ``output_bucket``.
         :return: Response object with job execution information
+        :raises ValueError: if ``output_prefix`` is given without ``output_bucket``
+        :raises PermissionError: if the API rejects the requested output location
         """
+        if output_prefix and not output_bucket:
+            raise ValueError("output_prefix requires output_bucket")
+
         url = os.path.join(self.config.processes_ogc, str(process_id), 'execution')
         headers = self._get_api_header(content_type='application/json')
         data = {
@@ -1164,6 +1175,10 @@ class MAAP(object):
             data["dedup"] = dedup
         if tag is not None:
             data["tag"] = tag
+        if output_bucket:
+            data["output_bucket"] = output_bucket
+        if output_prefix:
+            data["output_prefix"] = output_prefix
         
         logger.debug('POST request sent to {}'.format(url))
 
@@ -1172,7 +1187,22 @@ class MAAP(object):
             headers=headers,
             json=data
         )
+        if output_bucket and response.status_code == 403:
+            raise PermissionError(
+                "Cannot write job outputs to bucket '{}': {}".format(
+                    output_bucket, self._error_detail(response)))
         return response
+
+    @staticmethod
+    def _error_detail(response):
+        """Return the API's error message from a failed response."""
+        try:
+            body = response.json()
+        except ValueError:
+            return response.text
+        if isinstance(body, dict):
+            return body.get("detail") or body.get("message") or response.text
+        return response.text
 
     def getJobStatus(self):
         """
