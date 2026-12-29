@@ -3,6 +3,41 @@ from maap.maap import MAAP
 from unittest.mock import MagicMock
 import re
 
+import pytest
+
+
+@pytest.mark.parametrize("legacy, replacement", [
+    ("searchGranule", "search_granule(limit=20, **kwargs)"),
+    ("downloadGranule", 'download_granule(online_access_url, destination_path=".", overwrite=False)'),
+    ("getCallFromEarthdataQuery", "get_call_from_earthdata_query(query, variable_name='maap', limit=1000)"),
+    ("getCallFromCmrUri", "get_call_from_cmr_uri(search_url, variable_name='maap', limit=1000, search='granule')"),
+    ("searchCollection", "search_collection(limit=100, **kwargs)"),
+    ("getQueues", "get_queues()"),
+    ("uploadFiles", "upload_files(filenames)"),
+    ("listAlgorithms", "list_algorithms()"),
+    ("describeAlgorithm", "describe_algorithm(process_id)"),
+    ("deleteAlgorithm", "delete_algorithm(process_id)"),
+    ("submitJob", "submit_job(process_id, inputs, queue)"),
+    ("getJobStatus", "get_job_status(job_id)"),
+    ("cancelJob", "cancel_job(job_id, wait_for_completion=False)"),
+    ("getJobResult", "get_job_result(job_id)"),
+    ("listJobs", "list_jobs() with appropriate keyword arguments"),
+    ("getJobMetrics", "get_job_metrics(job_id)"),
+])
+@pytest.mark.parametrize("args, kwargs", [
+    ((), {}),
+    (("example", 1), {}),
+    ((), {"limit": 1}),
+], ids=["empty", "positional", "keyword"])
+def test_legacy_method(legacy, replacement, args, kwargs):
+    """Legacy calls should explain how to migrate without contacting MAAP."""
+    client = MAAP.__new__(MAAP)
+    assert callable(getattr(MAAP, replacement.split("(")[0]))
+    with pytest.raises(Exception) as exc:
+        getattr(client, legacy)(*args, **kwargs)
+    assert exc.type is Exception
+    assert str(exc.value) == f"{legacy}() is no longer supported. Use {replacement} instead."
+
 
 class TestMAAP(TestCase):
     @classmethod

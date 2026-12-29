@@ -231,7 +231,7 @@ class MAAP(object):
         """
         return s3_client.upload_file(filename, bucket, objectKey)
     
-    def searchGranule(self):
+    def searchGranule(self, *_args, **_kwargs):
         """
         Search for granules in the CMR (Common Metadata Repository).
 
@@ -349,7 +349,7 @@ class MAAP(object):
                         self._DPS) for result in results][:limit]
     
     
-    def downloadGranule(self):
+    def downloadGranule(self, *_args, **_kwargs):
         """
         Download a granule directly from an HTTP URL.
 
@@ -443,7 +443,7 @@ class MAAP(object):
         return proxy._getHttpData(online_access_url, overwrite, final_destination)
     
 
-    def getCallFromEarthdataQuery(self):
+    def getCallFromEarthdataQuery(self, *_args, **_kwargs):
         """
         Generate a MAAP API call string from an Earthdata search query.
 
@@ -512,7 +512,7 @@ class MAAP(object):
         """
         return self._CMR.generateGranuleCallFromEarthDataRequest(query, variable_name, limit)
 
-    def getCallFromCmrUri(self):
+    def getCallFromCmrUri(self, *_args, **_kwargs):
         """
         Generate a MAAP API call string from a CMR REST API URL.
 
@@ -591,7 +591,7 @@ class MAAP(object):
         """
         return self._CMR.generateCallFromEarthDataQueryString(search_url, variable_name, limit, search)
 
-    def searchCollection(self):
+    def searchCollection(self, *_args, **_kwargs):
         """
         Search for collections in the CMR (Common Metadata Repository).
 
@@ -696,7 +696,7 @@ class MAAP(object):
         results = self._CMR.get_search_results(url=self.config.search_collection_url, limit=limit, **kwargs)
         return [Collection(result, self.config.maap_host) for result in results][:limit]
     
-    def getQueues(self):
+    def getQueues(self, *_args, **_kwargs):
         """
         Get available DPS processing queues (resources).
 
@@ -793,7 +793,7 @@ class MAAP(object):
         )
         return response
 
-    def uploadFiles(self):
+    def uploadFiles(self, *_args, **_kwargs):
         """
         Upload files to MAAP shared storage.
 
@@ -967,7 +967,7 @@ class MAAP(object):
         )
         viz.show()
 
-    def listAlgorithms(self):
+    def listAlgorithms(self, *_args, **_kwargs):
         """
         Search all OGC processes.
 
@@ -1038,7 +1038,7 @@ class MAAP(object):
         )
         return response
 
-    def describeAlgorithm(self):
+    def describeAlgorithm(self, *_args, **_kwargs):
         """
         Get detailed information about a specific OGC process.
 
@@ -1086,7 +1086,7 @@ class MAAP(object):
         )
         return response
 
-    def deleteAlgorithm(self):
+    def deleteAlgorithm(self, *_args, **_kwargs):
         """
         Delete an existing OGC process (must be the original deployer).
 
@@ -1128,7 +1128,7 @@ class MAAP(object):
         )
         return response
     
-    def submitJob(self):
+    def submitJob(self, *_args, **_kwargs):
         """
         Submit a job to the MAAP Data Processing System (DPS).
 
@@ -1174,7 +1174,7 @@ class MAAP(object):
         )
         return response
 
-    def getJobStatus(self):
+    def getJobStatus(self, *_args, **_kwargs):
         """
         Get the status of an OGC job.
 
@@ -1202,7 +1202,7 @@ class MAAP(object):
         )
         return response
 
-    def cancelJob(self):
+    def cancelJob(self, *_args, **_kwargs):
         """
         Cancel a running OGC job or delete a queued job.
 
@@ -1237,7 +1237,7 @@ class MAAP(object):
         )
         return response
 
-    def getJobResult(self):
+    def getJobResult(self, *_args, **_kwargs):
         """
         Get the results of a completed OGC job.
 
@@ -1264,7 +1264,7 @@ class MAAP(object):
         )
         return response
 
-    def listJobs(self):
+    def listJobs(self, *_args, **_kwargs):
         """
         Returns a list of jobs for a given user that matches query params provided.
 
@@ -1357,7 +1357,7 @@ class MAAP(object):
         )
         return response
 
-    def getJobMetrics(self):
+    def getJobMetrics(self, *_args, **_kwargs):
         """
         Get metrics for an OGC job.
 
