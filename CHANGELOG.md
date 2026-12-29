@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Removed
 - Removed functions calling old WPST endpoints
 ### Fixed
+- Unsupported camelCase methods now show migration guidance even when called with positional or keyword arguments.
 ### Security
 
 ## [4.2.0]
